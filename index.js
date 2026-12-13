@@ -2,7 +2,8 @@ require("dotenv").config();
 const express = require('express');
 const mongoose = require('mongoose');
 const session = require('express-session');
-const MongoStore = require('connect-mongo');   // ← added
+const connectMongo = require('connect-mongo');
+const MongoStore = connectMongo.default || connectMongo;
 const path = require('path');
 const authRoutes = require('./routes/auth');
 const bankRoutes = require('./routes/bank');
