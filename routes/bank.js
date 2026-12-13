@@ -4,26 +4,12 @@ const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
+const speakeasy = require('speakeasy');
 const emailService = require('../services/emailService');
 const router = express.Router();
 
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        const dir = 'public/uploads/qr-codes/';
-        if (!fs.existsSync(dir)){
-            fs.mkdirSync(dir, { recursive: true });
-        }
-        cb(null, dir);
-    },
-    filename: function (req, file, cb) {
-        const uniqueName = req.session.userId + '-' + Date.now() + path.extname(file.originalname);
-        cb(null, uniqueName);
-    }
-});
-
 const upload = multer({ 
-    storage: storage,
+    storage: multer.memoryStorage(),
     limits: { fileSize: 2 * 1024 * 1024 }, 
     fileFilter: function (req, file, cb) {
         const allowedTypes = /jpeg|jpg|png/;
@@ -958,7 +944,7 @@ router.get('/qr-pay', isAuthenticated, async (req, res) => {
     let hasCustomQR = false;
     
     if (user.customQRCode) {
-        qrCode = '/uploads/qr-codes/' + user.customQRCode;
+        qrCode = user.customQRCode;
         hasCustomQR = true;
     } else {
         const paymentData = JSON.stringify({
@@ -978,15 +964,7 @@ router.post('/qr-pay/upload', isAuthenticated, upload.single('qrImage'), async (
         const user = await User.findById(req.session.userId);
         
         if (req.file) {
-            if (user.customQRCode) {
-                const fs = require('fs');
-                const oldPath = path.join(__dirname, '../public/uploads/qr-codes/', user.customQRCode);
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath);
-                }
-            }
-            
-            user.customQRCode = req.file.filename;
+            user.customQRCode = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
             await user.save();
         }
         
@@ -1002,12 +980,6 @@ router.post('/qr-pay/remove', isAuthenticated, async (req, res) => {
         const user = await User.findById(req.session.userId);
         
         if (user.customQRCode) {
-            const fs = require('fs');
-            const qrPath = path.join(__dirname, '../public/uploads/qr-codes/', user.customQRCode);
-            if (fs.existsSync(qrPath)) {
-                fs.unlinkSync(qrPath);
-            }
-            
             user.customQRCode = null;
             await user.save();
         }

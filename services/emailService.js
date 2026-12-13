@@ -3,15 +3,15 @@ const nodemailer = require('nodemailer');
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-        user: 'anshumaan315@gmail.com', 
-        pass: 'snav fsvf iwkd spco' 
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
     }
 });
 
 
 exports.sendOTP = async (email, otp, name) => {
     const mailOptions = {
-        from: 'SecureBank <your-email@gmail.com>',
+        from: `SecureBank <${process.env.EMAIL_USER}>`,
         to: email,
         subject: 'Your OTP for SecureBank Login',
         html: `
@@ -39,7 +39,7 @@ exports.sendOTP = async (email, otp, name) => {
 
 exports.sendTransactionAlert = async (email, name, transaction) => {
     const mailOptions = {
-        from: 'SecureBank <your-email@gmail.com>',
+        from: `SecureBank <${process.env.EMAIL_USER}>`,
         to: email,
         subject: `Transaction Alert: ${transaction.type.toUpperCase()}`,
         html: `
@@ -83,7 +83,7 @@ exports.sendTransactionAlert = async (email, name, transaction) => {
 
 exports.sendMonthlyStatement = async (email, name, accountNumber, transactions, balance) => {
     const mailOptions = {
-        from: 'SecureBank <your-email@gmail.com>',
+        from: `SecureBank <${process.env.EMAIL_USER}>`,
         to: email,
         subject: 'Your Monthly Account Statement',
         html: `
@@ -112,7 +112,7 @@ exports.sendMonthlyStatement = async (email, name, accountNumber, transactions, 
 
 exports.sendWelcomeEmail = async (email, name, accountNumber) => {
     const mailOptions = {
-        from: 'SecureBank <your-email@gmail.com>',
+        from: `SecureBank <${process.env.EMAIL_USER}>`,
         to: email,
         subject: 'Welcome to SecureBank!',
         html: `
